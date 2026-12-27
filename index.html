@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Server Console — Real-time logs &amp; command execution</title>
+  <meta name="description" content="Minecraft Server Console is a clean, lightweight, open-source console for your Minecraft server. Stream logs in real time, run commands instantly, and set it up in under a minute.">
+  <meta name="theme-color" content="#080c11">
+  <meta property="og:title" content="Minecraft Server Console">
+  <meta property="og:description" content="Real-time logs, instant command execution, and a lightweight footprint — one clean console for your Minecraft server.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1118'/%3E%3Cpath d='M18 22l12 10-12 10' fill='none' stroke='%2334d399' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 42h12' stroke='%2334d399' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script>
+    // Pre-paint check so returning visitors never see the lock screen flash.
+    try {
+      if (sessionStorage.getItem('msc-unlocked') === '1' || localStorage.getItem('msc-unlocked') === '1') {
+        document.documentElement.classList.remove('locked');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================== Password gate ============================== -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateSub">
+    <form class="gate-card" id="gateForm" autocomplete="off" novalidate>
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Protected page</p>
+      <h1 class="gate-title" id="gateTitle">Minecraft Server Console</h1>
+      <p class="gate-sub" id="gateSub">Enter the password to open the console.</p>
+
+      <label class="sr-only" for="gatePassword">Password</label>
+      <div class="gate-field">
+        <input class="gate-input" id="gatePassword" name="password" type="password" placeholder="Password" autocomplete="current-password" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="128" required>
+        <button class="gate-toggle" id="gateToggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <p class="gate-error" id="gateError" role="alert" aria-live="assertive"></p>
+
+      <label class="gate-remember">
+        <input type="checkbox" id="gateRemember">
+        <span>Keep me unlocked on this device</span>
+      </label>
+
+      <button class="btn btn-primary gate-submit" id="gateSubmit" type="submit">Unlock</button>
+
+      <noscript><p class="gate-noscript">JavaScript is required to unlock this page.</p></noscript>
+    </form>
+  </div>
+
+  <!-- ============================== Header ============================== -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary">
+      <a class="brand" href="#top" aria-label="Minecraft Server Console — back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 8 10 12 5 16"/><line x1="12" y1="16" x2="19" y2="16"/></svg>
+        </span>
+        <span class="brand-text">Minecraft <span class="brand-mid">Server </span>Console</span>
+      </a>
+      <div class="nav-links">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#quick-start">Quick Start</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/justaguywhowantstoscript/minecraft-server-console" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============================== Hero ============================== -->
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Open-source Minecraft server tool</p>
+        <h1>Minecraft <span class="grad">Server Console</span></h1>
+        <p class="tagline">Watch your server's logs in real time, run commands the moment you need them, and keep your world running — all from one clean, lightweight console.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/justaguywhowantstoscript/minecraft-server-console" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            View on GitHub
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/justaguywhowantstoscript/minecraft-server-console/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Latest Release
+          </a>
+        </div>
+        <p class="hero-meta">
+          <span>MIT Licensed</span>
+          <span>Java 17+</span>
+          <span>Windows · macOS · Linux</span>
+        </p>
+      </div>
+    </section>
+    <!-- ============================== Console Preview ============================== -->
+    <section class="section section--preview" id="preview">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Interactive preview</p>
+          <h2>A console that feels like home</h2>
+          <p>Fire real commands at the simulated server below. Logs stream in live — joins, chat, advancements, and TPS stats — just like the real thing. No install needed.</p>
+        </div>
+
+        <div class="terminal" id="terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="terminal-title">server-console — survival@localhost:25565</div>
+            <div class="terminal-status" id="serverStatus" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span>Online</div>
+          </div>
+          <div class="terminal-body" id="terminalLog" role="log" aria-label="Simulated server console output" tabindex="0"></div>
+          <form class="terminal-input-row" id="commandForm" autocomplete="off">
+            <label class="sr-only" for="commandInput">Console command</label>
+            <span class="terminal-prompt" aria-hidden="true">&gt;</span>
+            <input class="terminal-input" id="commandInput" name="command" type="text" inputmode="text" enterkeyhint="send" placeholder="Type a command… try /help" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="240">
+            <button class="terminal-send" type="submit">Run</button>
+          </form>
+        </div>
+
+        <div class="terminal-hints" aria-label="Sample commands">
+          <span class="hints-label">Try:</span>
+          <button class="chip" type="button" data-command="/help">/help</button>
+          <button class="chip" type="button" data-command="/list">/list</button>
+          <button class="chip" type="button" data-command="/say Hello from the preview!">/say Hello!</button>
+          <button class="chip" type="button" data-command="/tps">/tps</button>
+          <button class="chip" type="button" data-command="/stop">/stop</button>
+          <button class="chip" type="button" data-command="/start">/start</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Features ============================== -->
+    <section class="section section--line" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Features</p>
+          <h2>Everything you need, nothing you don't</h2>
+          <p>Built for server owners who want a fast, dependable console without the bloat.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Real-Time Logs</h3>
+            <p>Follow joins, chat, advancements, warnings, and crashes as they happen. Output is colour-coded and streamed straight into your terminal with zero lag.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h3>Command Execution</h3>
+            <p>Send any server command from a single input line. Command history, instant feedback, and no more alt-tabbing between a dozen windows.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Lightweight Performance</h3>
+            <p>A small native footprint with no browser engine attached. It starts in under a second and idles at under 1% CPU so your server keeps its RAM.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h3>Easy Setup</h3>
+            <p>One jar, one flag, zero config files to write. Point it at your server folder and you're managing your world in under a minute.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- ============================== Quick Start ============================== -->
+    <section class="section section--line" id="quick-start">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Quick start</p>
+          <h2>Up and running in under a minute</h2>
+          <p>Three steps from download to your first command. All you need is Java 17 or newer.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Download the console</h3>
+              <p>Grab the latest release jar straight from GitHub.</p>
+              <div class="code-wrap">
+                <div class="code-block"><code>curl -LO https://github.com/justaguywhowantstoscript/minecraft-server-console/releases/latest/download/server-console.jar</code></div>
+                <button class="copy-btn" type="button" aria-label="Copy download command">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <p class="step-note">No curl? Download the jar directly from the Releases page.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>Point it at your server</h3>
+              <p>Launch the console with the folder that holds your server jar and world data.</p>
+              <div class="code-wrap">
+                <div class="code-block"><code>java -jar server-console.jar --server ./server</code></div>
+                <button class="copy-btn" type="button" aria-label="Copy launch command">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <p class="step-note">The console attaches to your server and starts streaming logs immediately.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Run your first command</h3>
+              <p>Type a command at the prompt and press Enter. That's it.</p>
+              <div class="code-wrap">
+                <div class="code-block has-prompt"><code>/help</code></div>
+                <button class="copy-btn" type="button" aria-label="Copy first command">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <p class="step-note">Try /list, /say, /tps, or /stop. Press the up arrow to repeat an earlier command.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== Footer ============================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Minecraft Server Console — back to top">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 8 10 12 5 16"/><line x1="12" y1="16" x2="19" y2="16"/></svg>
+            </span>
+            <span class="brand-text">Minecraft Server Console</span>
+          </a>
+          <p>A clean, lightweight console for your Minecraft server. Open source, built to stay out of the way.</p>
+        </div>
+
+        <div class="footer-links">
+          <a class="footer-link" href="https://github.com/justaguywhowantstoscript/minecraft-server-console" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub Repository
+          </a>
+          <a class="footer-link" href="https://github.com/justaguywhowantstoscript/minecraft-server-console/issues" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Issues
+          </a>
+          <a class="footer-link" href="https://github.com/justaguywhowantstoscript/minecraft-server-console/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            License (MIT)
+          </a>
+          <button class="footer-link footer-lock" id="lockPage" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Lock page
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Minecraft Server Console · Released under the MIT License.</span>
+        <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
